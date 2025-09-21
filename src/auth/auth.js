@@ -18,11 +18,26 @@ module.exports = (req, res, next) => {
         return res.status(401).json({ message: "Token d'authentification manquant", data: null });
     }
 
-    jwt.verify(token, publicKey, { algorithms: ['RS256'] }, (err, user) => {
+    jwt.verify(token, publicKey, { algorithms: ['RS256'] }, async (err, decoded) => {
         if (err) {
             return res.status(403).json({ message: "Token d'authentification invalide", data: null });
         }
-        req.user = user;
-        next();
+        
+        try {
+            const { UserModel } = require('../db/sequelize');
+            const user = await UserModel.findOne({ where: { username: decoded.userName } });
+            
+            if (!user) {
+                return res.status(401).json({ message: "Utilisateur non trouvé", data: null });
+            }
+
+            req.user = {
+                id: user.id,
+                username: user.username
+            };
+            next();
+        } catch (error) {
+            return res.status(500).json({ message: "Erreur lors de la vérification de l'utilisateur", data: null });
+        }
     });
 };

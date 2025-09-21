@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test WebSocket Monumento</title>
+    <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+</head>
+<body>
+    <h2>Test WebSocket Monumento</h2>
+    <div id="connection-status">Status: Déconnecté</div>
+    <div id="messages"></div>
+
+    <script>
+        // Remplace ce token par celui que tu obtiens après t'être connecté via /api/login
+        const token = 'ton_token_jwt';
+
+        const socket = io('http://localhost:3000', {
+            auth: {
+                token: "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyTmFtZSI6ImFkbWluIiwiaWF0IjoxNzU4NDQ5OTI4LCJleHAiOjE3NTg0NTE3Mjh9.PKNdaW-vPkqMnPfLNYrKmoeETKMkji7mt_HrNxS9HqwVL3EBqL9z0yKkUgZYcAK5idEDpiXN6qJx_jxXWISWLRjG7QV_lX-j8lXNqMinvzupSECe3nT2o0pfVyPe2Vmj7IiyEoLCOQQGtYIi244ta0s5Hu-_agscvCOxB3zvkDPUDQH1lyIgvfwVuCByeqha888jeMBA-Wbx6PBqA-_GtdUMRcy1WHR6dBvh1S9GfLGIc9mvgaDt0efrqwZomqK-FSY_vtBbCz5t7a3uMyGgiaU7eG0VMLk891akjApi_lkG-IWYxw1z0yOa-bcUet16yESTyeUQBMCsbt8j5Ca0Ng"
+            }
+        });
+
+        socket.on('connect', () => {
+            console.log('Connecté au serveur WebSocket');
+            document.getElementById('connection-status').textContent = 'Status: Connecté';
+        });
+
+        socket.on('connect_error', (error) => {
+            console.error('Erreur de connexion:', error.message);
+            document.getElementById('connection-status').textContent = 'Status: Erreur - ' + error.message;
+        });
+
+        socket.on('newMonument', (data) => {
+            console.log('Nouveau monument reçu:', data);
+            const messageDiv = document.getElementById('messages');
+            messageDiv.innerHTML = `
+                <div style="border: 1px solid #ccc; margin: 10px; padding: 10px;">
+                    <h3>${data.data.title}</h3>
+                    <p>${data.data.description}</p>
+                    <small>Créé le: ${new Date(data.data.createdAt).toLocaleString()}</small>
+                </div>
+            ` + messageDiv.innerHTML;
+        });
+    </script>
+</body>
+</html>

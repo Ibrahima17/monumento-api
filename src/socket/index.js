@@ -5,6 +5,8 @@ const { Server } = require('socket.io');
 
 let messages = {};
 
+let ioInstance = null;
+
 function setupSocketServer(server) {
     const io = new Server(server, {
         cors: {
@@ -12,6 +14,8 @@ function setupSocketServer(server) {
             methods: ["GET", "POST"]
         }
     });
+    
+    ioInstance = io;
 
     io.use((socket, next) => {
         const token = socket.handshake.auth?.token;
@@ -62,3 +66,4 @@ function setupSocketServer(server) {
 }
 
 module.exports = setupSocketServer;
+module.exports.getIO = () => ioInstance;

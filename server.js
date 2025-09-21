@@ -55,6 +55,9 @@ require('./src/routes/login.route')(app)
 require('./src/routes/register.route')(app)
 require('./src/routes/refreshToken.route')(app)
 
+// Favorites routes
+require('./src/routes/favorites.route')(app)
+
 app.use((req, res) => {
     const url = req.originalUrl
     const method = req.method
